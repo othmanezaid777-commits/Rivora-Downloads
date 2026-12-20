@@ -1,0 +1,25 @@
+:root{color-scheme:dark;-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior-y:none}
+body{min-height:100dvh}
+button,a,input,select,textarea{touch-action:manipulation}
+input,textarea,select{font-size:max(16px,1em)!important;user-select:text;-webkit-user-select:text}
+#gate,#layer .box,.rail{overscroll-behavior:contain}
+#layer .box{max-height:92dvh}
+#splash video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.ios-add,.ios-sheet,.ios-network{background:#1e1d24;color:#fff;border:1px solid #ffffff24;font:inherit}
+.ios-add{background:linear-gradient(105deg,#2b202b,#191920);display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;width:min(420px,100%);margin:0 auto 14px;text-align:start;font-size:14px;font-weight:500}
+.ios-add img{width:40px;height:40px;border-radius:12px}
+.ios-add svg{margin-inline-start:auto;color:#ffa3b7;flex-shrink:0}
+.pref-options .ios-add{margin:0;width:100%;border:0;border-radius:0}
+.ios-sheet{background:radial-gradient(ellipse at top,#472432,transparent 55%),#16151b;position:fixed;inset:auto 0 0;margin:0 auto;padding:24px 22px calc(20px + env(safe-area-inset-bottom));border-radius:32px 32px 0 0;width:min(100%,480px);max-width:100%;max-height:92dvh;text-align:center}
+.ios-sheet::backdrop{background:#05040bba;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ios-sheet>img{border-radius:21px;box-shadow:0 10px 36px #0c050a80}
+.ios-sheet h2{font-size:21px;margin:14px auto}
+.ios-sheet ol{padding:0;margin:18px 0 24px}
+.ios-sheet li{display:flex;align-items:center;gap:14px;padding:11px 0;text-align:start;font-size:15px;line-height:1.55}
+.ios-sheet li span{flex:none;display:grid;place-items:center;color:#ffb3bd;background:#fa7a9d19;width:36px;height:36px;border-radius:13px}
+.ios-sheet button{width:100%}
+.ios-network{position:fixed;z-index:250;inset:auto 50% calc(90px + env(safe-area-inset-bottom)) auto;transform:translateX(50%);font-size:14px;border-radius:24px;white-space:nowrap;padding:12px 20px;box-shadow:0 8px 32px #0008}
+@media(orientation:landscape) and (max-height:540px){.gwrap,main{padding-inline:max(env(safe-area-inset-left),env(safe-area-inset-right))}}
+@media(display-mode:standalone){.ios-add{display:none}#player:not(.mini){height:100dvh}}
+@media(prefers-reduced-motion:reduce){.ios-sheet,.ios-add{transition:none}}

@@ -1,0 +1,52 @@
+{
+  "name": "RIVORA+",
+  "short_name": "RIVORA+",
+  "description": "أفلام ومسلسلات وغرف مشاهدة جماعية",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0d1013",
+  "theme_color": "#0d1013",
+  "categories": [
+    "entertainment",
+    "video"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "بحث",
+      "url": "./#/search"
+    },
+    {
+      "name": "قائمتي",
+      "url": "./#/list"
+    }
+  ]
+}

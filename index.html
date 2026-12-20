@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RIVORA+</title>
+<meta name="description" content="RIVORA+ · Movies, series and Watch Party on iPhone.">
+<meta name="theme-color" content="#0d1013">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RIVORA+">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://api.themoviedb.org">
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rivora-ext.css">
+<link rel="stylesheet" href="rivora-v2.css">
+<link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="iphone.css">
+<meta name="format-detection" content="telephone=no">
+</head>
+<body>
+<div id="amb" aria-hidden="true"><div class="a1"></div><div class="a2"></div></div>
+<div id="splash"><video playsinline preload="auto" poster="mark.webp"></video><button id="introAudio" hidden style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);background:#28272dcc;color:white;padding:12px 20px;border-radius:30px">🔊</button></div>
+<script>
+window.rvIntro = new Promise(resolve=>{
+  const el=document.querySelector('#splash'),v=el.querySelector('video'),sound=el.querySelector('button');
+  let done=false,attempt=0;
+  const portrait=matchMedia('(orientation:portrait)');
+  const bars=hide=>{
+    try{window.Capacitor?.Plugins?.RivoraUpdates?.introBars?.({hide})?.catch(()=>{})}catch{}
+  };
+  const key=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();end()}};
+  function end(){
+    if(done)return;
+    done=true;portrait.removeEventListener?.("change",playIntro);bars(false);clearTimeout(limit);v.pause();sound.hidden=true;
+    removeEventListener('keydown',key,true);resolve();
+  }
+  const limit=setTimeout(end,6200);
+  window.skipIntro=end;
+  if(!navigator.onLine||matchMedia('(prefers-reduced-motion:reduce)').matches||location.search==='?rv-check')return end();
+  el.onclick=end;
+  addEventListener('keydown',key,true);
+  v.onended=v.onerror=end;
+  bars(true);
+  sound.setAttribute('aria-label','Enable sound');
+  sound.onclick=e=>{e.stopPropagation();v.muted=false;v.play().then(()=>sound.hidden=true).catch(()=>v.muted=true)};
+  function playIntro(){
+    if(done)return;
+    const id=++attempt,time=v.currentTime;
+    v.src=portrait.matches?'portrait.mp4':'landscape.mp4';
+    if(time>0)v.currentTime=time;
+    v.play().catch(()=>{
+      if(done||id!==attempt)return;
+      v.muted=true;sound.hidden=false;v.play().catch(()=>{if(id===attempt)end()});
+    });
+  }
+  portrait.addEventListener?.('change',playIntro);
+  playIntro();
+});
+</script>
+<div id="gate" role="dialog" aria-modal="true"></div>
+<aside id="side"></aside>
+<header id="top"></header>
+<main id="view"></main>
+<nav id="tabbar"></nav>
+<div id="layer"></div>
+<div id="player" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="firebase-config.js"></script>
+<script src="tv-config.js"></script>
+<script src="i18n.js"></script>
+<script src="iphone.js"></script>
+<script src="app.js"></script>
+<script src="rivora-ext.js"></script>
+<script src="rivora-plans.js"></script>
+<script src="rivora-party.js"></script>
+<script src="rivora-discover.js"></script>
+<script src="rivora-tv.js"></script>
+<script src="rivora-cast.js"></script>
+
+
+<script src="cinema.js"></script>
+</body>
+</html>
+
