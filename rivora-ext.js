@@ -206,10 +206,7 @@ function fits(n) {
   if (n.active === false) return false;
   if (n.start && now < n.start) return false;
   if (n.end && now > n.end) return false;
-  const pl = tg.plan || 'all', trial = ACC.planSrc === 'trial';
-  if (pl === 'trial' || pl === 'free') { if (!(trial || RV.PLV() === 0)) return false; }
-  else if (pl === 'plus' || pl === 'max') { if (ACC.plan !== pl || trial) return false; }
-  else if (pl === 'premium') { if (ACC.plan !== 'premium' || trial) return false; }
+  if (tg.plan && !['free','all'].includes(tg.plan)) return false;
   if (tg.audience === 'kids' && !KIDS()) return false;
   if (tg.audience === 'adults' && KIDS()) return false;
   if (Array.isArray(tg.langs) && tg.langs.length && !tg.langs.includes(RV.LANG)) return false;
@@ -234,7 +231,7 @@ async function loadAccountExtras() {
 }
 const premUntil = () => 0;
 
-const giftTxt = g => [g && g.premiumDays > 0 ? tx('giftPrem', g.premiumDays) : '', g && g.xp > 0 ? tx('giftXp', g.xp) : ''].filter(Boolean).join(' · ');
+const giftTxt = g => [g && g.xp > 0 ? tx('giftXp', g.xp) : ''].filter(Boolean).join(' · ');
 const giftIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8v12M12 8c-1.5-3.6-6-4.2-6-1.4C6 8 9 8 12 8zm0 0c1.5-3.6 6-4.2 6-1.4C18 8 15 8 12 8z"/></svg>';
 const bellIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
@@ -246,7 +243,7 @@ async function claim(n, btn) {
   try {
     await FB.db.doc(`users/${ACC.uid}/claims/${n.id}`).set({ at: firebase.firestore.FieldValue.serverTimestamp(), days: +g.premiumDays || 0, xp: +g.xp || 0, src: n.src });
     CLAIMS[n.id] = { at: Date.now(), days: +g.premiumDays || 0, xp: +g.xp || 0 };
-    if (g.premiumDays > 0 && window.RVP) await RVP.refresh();
+
     if (g.xp > 0) addXP(+g.xp, 'gift');
     markRead([n.id]);
     burst(btn); say(tx('giftOk'));

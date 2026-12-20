@@ -44,7 +44,7 @@
   }
   let webPass=false, connected=false, cancelWait=()=>{};
   async function choose(button){
-    if(R.PLV()<1)return tell(R.t('premiumLocked')+' · '+R.t('castTv'));
+
     const m=P.meta,src=P.s,token=P.tok,owner=ACC.uid;
     const active=()=>P.open&&P.tok===token&&owner===ACC.uid;
     const ok=direct(src);
@@ -122,7 +122,7 @@
       if(R.store.get('lastCast','')===latest)return;
       R.store.set('lastCast',latest);
       const live=()=>subscription===identity&&current()===id&&owner===ACC.uid&&latest===req.key&&
-        R.PLV()>=1&&Math.abs(Date.now()-req.at)<120000;
+        Math.abs(Date.now()-req.at)<120000;
       const reply=playing=>doc.update({['castReply_'+id]:{key:req.key,playing}}).catch(failure);
       if(!live()||document.querySelector('#layer.open,#gate.on,.rx-block,.rx-pop.in'))return reply(false);
       const m=req.media;

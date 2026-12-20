@@ -201,7 +201,7 @@ async function linkCode(code) {
 let stream = null;
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 async function linkSheet() {
-  if (RV.PLV() < 1) { RV.toast(tx('needPlan')); if (window.RVP) RVP.plansSheet(); return; }
+
   let tvs = []; try { const u = await FB.db.doc('users/' + ACC.uid).get(); tvs = (u.exists && u.data().tvs) || []; } catch (e) {}
   RV.sheet(`<div class="tvl"><div class="tvl-h"><h3>${TVI}${e2(tx('linkTv'))}</h3><button class="sq" data-close>${RV.I.x}</button></div>
     <div class="tvl-cam"><video id="tvcam" playsinline muted></video><div class="tvl-frame"></div><canvas id="tvcv" hidden></canvas><p id="tvcm">${e2(tx('scanT'))}</p></div>
@@ -225,7 +225,7 @@ async function linkSheet() {
           else if (v.videoWidth) { cv.width = 480; cv.height = Math.round(480 * v.videoHeight / v.videoWidth); ctx.drawImage(v, 0, 0, cv.width, cv.height); const r = window.jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if (r) txt = r.data; }
         } catch (x) {}
         if (/^RIVORA-TV:/.test(txt)) { await done(txt); return; }
-        if (/^RIVORA-PARTY:/.test(txt) && window.RVParty) { stopCam(); history.back(); RVParty.joinParty(txt.slice(13)); return; }
+
         setTimeout(tick, 250);
       };
       tick();

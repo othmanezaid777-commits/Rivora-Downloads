@@ -78,7 +78,7 @@ const view = $('#view');
 
 /* ---------- account / profiles ---------- */
 const COLORS = ['#ff3b30', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#bf5af2', '#ff375f'];
-const ACC = { mode: 'local', uid: null, email: '', plan: store.get('plan', 'free'), profiles: null };
+const ACC = { mode: 'local', uid: null, email: '', plan: 'free', profiles: null };
 let PID = store.get('pid', null);
 const FB = { ready: false, auth: null, db: null };
 const curProfile = () => (ACC.profiles || []).find(p => p.id === PID) || null;
@@ -86,9 +86,9 @@ const KIDS = () => !!(curProfile() && curProfile().kids);
 const LV = { free: 0, plus: 1, premium: 2, max: 3 };
 const PLV = () => LV[ACC.plan] || 0;
 const PREM = () => PLV() >= 2;
-const QCAP = () => [2, 3, 4, 5][PLV()];
-const qLocked = q => q.r > QCAP();
-const maxProfiles = () => [2, 3, 5, 5][PLV()];
+const QCAP = () => 5;
+const qLocked = () => false;
+const maxProfiles = () => 5;
 const HOOK = (n, ...a) => { try { const h = window.RVH && window.RVH[n]; if (h) return h(...a); } catch (e) { console.warn(e); } };
 const KID_G = new Set([16, 10751, 10762]);
 const kidOk = m => !KIDS() || (m.genres || []).some(g => KID_G.has(g));
@@ -737,7 +737,7 @@ function openSources(meta) {
     g.addEventListener('click', ev => {
       const b = ev.target.closest('[data-src]'); if (!b) return;
       const { s, a } = all[+b.dataset.src];
-      if (b.classList.contains('lockp')) { premiumSheet(); return; }
+
       if (torrentStream(s)) {
         const stream = throughServer(s, torrentServer || localService);
         if (stream) startPlayback(stream, a, meta);
@@ -1225,12 +1225,12 @@ function applyAudio() {
   else { c.threshold.value = 0; c.knee.value = 0; c.ratio.value = 1; }
   P.gain.gain.value = S.boost * (S.night ? 1.7 : 1);
 }
-async function setBoost(v) { if (v > 1 && !PREM()) { ptoast(streamText('هاد الاختيار ما متاحش فهاد الحساب','Unavailable for this account')); return; } S.boost = v; if (v > 1 || S.night) { if (!(await ensureGraph())) { S.boost = 1; return; } } applyAudio(); ptoast(`${t('boost')}: ${Math.round(v * 100)}%`); }
-async function setNight(on) { if (on && !PREM()) { ptoast(streamText('هاد الاختيار ما متاحش فهاد الحساب','Unavailable for this account')); return; } S.night = on; if (on && !(await ensureGraph())) { S.night = false; return; } applyAudio(); }
+async function setBoost(v) { S.boost = v; if (v > 1 || S.night) { if (!(await ensureGraph())) { S.boost = 1; return; } } applyAudio(); ptoast(`${t('boost')}: ${Math.round(v * 100)}%`); }
+async function setNight(on) { S.night = on; if (on && !(await ensureGraph())) { S.night = false; return; } applyAudio(); }
 
 /* cast */
 function castNow() {
-  if (PLV() < 1) { ptoast(streamText('هاد الاختيار ما متاحش فهاد الحساب','Unavailable for this account') + ' · ' + t('castTv')); return; }
+
   const s = P.s, m = P.meta; if (!s || !s.url || s.nativeStream) { ptoast(t('castNo')); return; }
   if (P.castReady && window.cast && window.chrome && chrome.cast) {
     const ctx = cast.framework.CastContext.getInstance();
@@ -1327,8 +1327,8 @@ function menu(page, toggle) {
     if (P.hls && P.hls.audioTracks && P.hls.audioTracks.length > 1) tr = P.hls.audioTracks.map((a, i) => opt('atr:' + i, a.name || lname(a.lang), P.hls.audioTrack === i, a.lang ? lname(a.lang) : ''));
     else if (V.audioTracks && V.audioTracks.length > 1) tr = [...V.audioTracks].map((a, i) => opt('atv:' + i, a.label || lname(a.language) || '#' + (i + 1), a.enabled));
     h = head(t('audio')) + `<h5>${esc(t('audioLang'))}</h5>` + (tr.length ? tr.join('') : `<button class="mi" disabled><span>—</span></button>`)
-      + `<h5>${esc(t('boost'))}</h5><div class="szr">${[1, 1.5, 2].map(v => `<button data-m="boost:${v}" class="${S.boost === v ? 'on' : ''}">${v > 1 && !PREM() ? I.crown : ''}${v * 100}%</button>`).join('')}</div>`
-      + `<button class="mi" data-m="night">${I.moon}<span>${PREM() ? '' : `<i class="cr">${I.crown}</i>`}${esc(t('night'))}<br><small>${esc(t('nightSub'))}</small></span><i class="sw${S.night ? ' on' : ''}"></i></button>`;
+      + `<h5>${esc(t('boost'))}</h5><div class="szr">${[1, 1.5, 2].map(v => `<button data-m="boost:${v}" class="${S.boost === v ? 'on' : ''}">${v * 100}%</button>`).join('')}</div>`
+      + `<button class="mi" data-m="night">${I.moon}<span>${esc(t('night'))}<br><small>${esc(t('nightSub'))}</small></span><i class="sw${S.night ? ' on' : ''}"></i></button>`;
   } else if (page === 'subs') {
     const pref = P.subs.filter(x => lmatch(x.lang, S.subLang)), rest = P.subs.filter(x => !lmatch(x.lang, S.subLang));
     h = `<div class="mh">${esc(t('subs'))}</div>` + opt('sub:-1', t('off'), !P.cur) + [...pref, ...rest].slice(0, 60).map(x => opt('sub:' + P.subs.indexOf(x), lname(x.lang), P.cur === x, x.src)).join('')
@@ -1795,7 +1795,7 @@ async function pSettings() {
 async function pAccount() {
   setTop(t('account'));
   const p = curProfile() || { name: '?', color: COLORS[0] };
-  const perks = [[I.hd, '4K'], [I.vol, t('boost')], [I.moon, t('night')], [I.cast, t('castTv')], [I.user, t('maxProfiles', 5)]];
+
   view.innerHTML = `<div class="ph"><h1>${esc(t('account'))}</h1></div>
   <div class="acct gl big2">${pAv(p)}<span class="tx"><b>${esc(p.name)}</b><small>${ACC.uid ? esc(t('signedAs', ACC.email)) : esc(t('guestSub'))}</small><small>${ACC.uid && FB.ready ? I.cloud.replace('<svg', '<svg class="inl"') + esc(t('syncOn')) : ''}</small></span>${planBadge()}</div>
   <div class="sgt">${esc(t('account'))}</div><div class="sgrp gl">
@@ -1876,7 +1876,7 @@ async function pullAccount(u) {
     const doc = await FB.db.doc('users/' + u.uid).get();
     if (doc.exists) {
       const d = doc.data();
-      ACC.plan = d.plan === 'premium' ? 'premium' : 'free';
+      ACC.plan = 'free';
       if (Array.isArray(d.profiles) && d.profiles.length) ACC.profiles = d.profiles;
 
       const st = d.settings || {};
@@ -1904,7 +1904,7 @@ function showProfiles(manage) {
   openGate(`<div class="gwrap">${gateBrand()}<h1 class="whoh">${esc(manage ? t('manage') : t('who'))}</h1>
   <div class="pgrid">${list.map(p => `<button class="pf" data-pf="${p.id}" data-pfm="${manage ? 1 : 0}">${pAv(p)}${manage ? `<i class="ed">${I.gear}</i>` : ''}<b>${esc(p.name)}</b>${p.kids ? `<span class="kb">${esc(t('kids'))}</span>` : ''}${p.pin ? `<span class="lk">${I.lock}</span>` : ''}</button>`).join('')}
   ${list.length < maxProfiles() ? `<button class="pf add" data-pfadd>${`<span class="pa">${I.plus}</span>`}<b>${esc(t('addProfile'))}</b></button>` : ''}</div>
-  ${list.length >= maxProfiles() && !PREM() ? `<p class="gnote" style="margin-top:18px">${esc(t('maxProfiles', maxProfiles()))}</p>` : ''}
+
   <button class="btn g sm" data-pfman="${manage ? 0 : 1}" style="margin-top:30px">${esc(manage ? t('done') : t('manage'))}</button>
   <div class="gacct">${ACC.uid ? esc(t('signedAs', ACC.email)) : esc(t('guestMode'))} · <button data-am="signout">${esc(ACC.uid ? t('signOut') : t('signInCta'))}</button></div></div>`);
 }
@@ -1967,7 +1967,6 @@ function profileEditor(p0) {
     };
   });
 }
-function premiumSheet() { toast(streamText('هاد الاختيار ما متاحش فهاد الحساب','Unavailable for this account')); }
 gate.addEventListener('click', async e => {
   const b = e.target.closest('[data-am],[data-glang],[data-pf],[data-pfadd],[data-pfman]'); if (!b) return;
   const d = b.dataset;
@@ -2217,7 +2216,7 @@ function renderChrome() {
   document.title = 'RIVORA+';
   $('#side').innerHTML = `<div class="brand">${BRAND}</div>
     <a href="#/" data-nav="home">${I.home}${esc(t('home'))}</a><a href="#/movies" data-nav="movies">${I.film}${esc(t('movies'))}</a><a href="#/tv" data-nav="tv">${I.tv}${esc(t('series'))}</a><a href="#/search" data-nav="search">${I.search}${esc(t('search'))}</a><a href="#/list" data-nav="list">${I.heart}${esc(t('mylist'))}</a><a href="#/settings" data-nav="settings">${I.user}${esc(t('settings'))}</a>
-    <div class="sp"></div>${curProfile() ? `<button class="pchip" data-profiles>${pAv(curProfile(), 'pa')}<span>${esc(curProfile().name)}${KIDS() ? ` <em>${esc(t('kids'))}</em>` : ''}</span>${PREM() ? `<i>${I.crown}</i>` : ''}</button>` : ''}<button class="inst" data-install ${installEvt && !isStandalone() ? '' : 'hidden'}>${I.dl}${esc(t('install'))}</button>`;
+    <div class="sp"></div>${curProfile() ? `<button class="pchip" data-profiles>${pAv(curProfile(), 'pa')}<span>${esc(curProfile().name)}${KIDS() ? ` <em>${esc(t('kids'))}</em>` : ''}</span></button>` : ''}<button class="inst" data-install ${installEvt && !isStandalone() ? '' : 'hidden'}>${I.dl}${esc(t('install'))}</button>`;
   $('#tabbar').innerHTML = [['home', '#/', I.home, t('home')], ['explore', '#/movies', I.explore, t('explore')], ['search', '#/search', I.search, t('search')], ['list', '#/list', I.heart, t('mylist')], ['settings', '#/settings', I.user, t('settings')]].map(([k, h, ic, l]) => `<a href="${h}" data-nav="${k}" aria-label="${esc(l)}" title="${esc(l)}">${ic}</a>`).join('');
   buildPlayer();
   if (window.rivoraNative && location.search === '?rv-check') window.rvCheckPlayer = checkVideo;
